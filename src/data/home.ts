@@ -9,6 +9,7 @@ export const contact = {
 
 export const navigation = [
   { href: "/work", label: "Work" },
+  { href: "/insights", label: "Insights" },
   { href: "/services", label: "Services" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

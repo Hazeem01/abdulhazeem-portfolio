@@ -35,7 +35,7 @@ async function verifyPage(route, file, html, origin) {
   const jsonLd = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i)?.[1];
   if (!jsonLd) throw new Error(`${route}: missing JSON-LD`);
   const types = new Set(JSON.parse(jsonLd)["@graph"].map(entity => entity["@type"]));
-  if (!types.has(route.startsWith("/work/") ? "Article" : "WebPage")) throw new Error(`${route}: incorrect page schema`);
+  if (!types.has(route.startsWith("/work/") || route.startsWith("/insights/") ? "Article" : "WebPage")) throw new Error(`${route}: incorrect page schema`);
   if ((route !== "/") !== types.has("BreadcrumbList")) throw new Error(`${route}: breadcrumb schema mismatch`);
   if (route === "/" && (!types.has("Person") || !types.has("WebSite"))) throw new Error("Homepage is missing Person or WebSite schema");
 

@@ -4,6 +4,8 @@ export const pages: Record<string, [string, string]> = {
   "/": ["Hazeem | Software Engineering & AI Automation", "Independent software engineering consultancy in London. I build custom software, automate business processes and develop SaaS products for teams worldwide."],
   "/services": ["Custom Software Development & SaaS Engineering | Hazeem", "Explore custom software development, SaaS product engineering, systems integration, AI automation and technical modernisation for your business."],
   "/ai-automation": ["AI Automation Consultant & Business Process Automation | Hazeem", "Connect your business systems and reduce repetitive work. Explore AI automation services for documents, customer support and operational workflows."],
+  "/insights": ["Insights on Software Engineering & AI Automation | Hazeem", "Practical guides to business automation, software engineering and the decisions involved in building useful systems."],
+  "/insights/ai-automation-for-businesses": ["AI Automation for Businesses: Practical Workflows, Costs and Implementation | Hazeem", "A practical guide to business AI automation: suitable workflows, system design, human review, implementation risks and the factors that shape cost."],
   "/work": ["Software Engineering Projects & Case Studies | Hazeem", "Explore four professional product case studies across payments, logistics, professional services and workforce programmes, with engineering decisions and pilot context."],
   "/work/pendpay": ["PendPay | Payment Infrastructure Case Study | Hazeem", "Explore my contribution to a fintech project covering milestone approvals, partial releases and the distinction between approval and bank confirmation."],
   "/work/bunitas": ["Bunitas | Marketplace Engineering Case Study | Hazeem", "How a professional-services marketplace links service variations, available appointment intervals, deposits and Stripe Connect payments."],
@@ -21,6 +23,7 @@ export function metadata(path: string) {
   if (!valid) return '<title>Page not found | Hazeem</title><meta name="robots" content="noindex">';
   const url = origin + (path === "/" ? "/" : path);
   const isCase = path.startsWith("/work/");
+  const isInsight = path === "/insights/ai-automation-for-businesses";
   const image = origin + (path === "/work/parcsal" ? "/images/parcsal/for-senders.webp" : path === "/work/bunitas" ? "/images/bunitas/service-catalogue-1600.webp" : "/images/hazeem-social.jpg");
   const personId = origin + "/#person";
   const websiteId = origin + "/#website";
@@ -30,14 +33,15 @@ export function metadata(path: string) {
     "/work/bunitas": "Bunitas", "/work/workforcejourney": "WorkforceJourney",
   };
   const work = path.startsWith("/work/");
-  const label = caseNames[path] || ({ "/services": "Services", "/ai-automation": "AI automation", "/work": "Work", "/about": "About", "/contact": "Contact" }[path] || title);
+  const label = caseNames[path] || ({ "/services": "Services", "/ai-automation": "AI automation", "/work": "Work", "/about": "About", "/contact": "Contact", "/insights/ai-automation-for-businesses": "AI automation for businesses" }[path] || title);
   const breadcrumbs = path === "/" ? undefined : [
     { "@type": "ListItem", position: 1, name: "Home", item: origin + "/" },
     ...(work ? [{ "@type": "ListItem", position: 2, name: "Work", item: origin + "/work" }] : []),
-    { "@type": "ListItem", position: work ? 3 : 2, name: label, item: url },
+    ...(isInsight ? [{ "@type": "ListItem", position: 2, name: "Insights", item: origin + "/insights" }] : []),
+    { "@type": "ListItem", position: work || isInsight ? 3 : 2, name: label, item: url },
   ];
-  const page = work
-    ? { "@id": pageId, "@type": "Article", headline: title, description, image, author: { "@id": personId }, articleSection: "Case study", mainEntityOfPage: url, isPartOf: { "@id": websiteId } }
+  const page = work || isInsight
+    ? { "@id": pageId, "@type": "Article", headline: isInsight ? "AI Automation for Businesses: Practical Workflows, Costs and Implementation" : title, description, image, author: isInsight ? { "@type": "Person", name: "Hazeem Adenekan", url: origin + "/about" } : { "@id": personId }, articleSection: isInsight ? "Business automation" : "Case study", mainEntityOfPage: url, isPartOf: { "@id": websiteId } }
     : { "@id": pageId, "@type": "WebPage", name: title, description, url, isPartOf: { "@id": websiteId }, ...(path === "/" ? { mainEntity: { "@id": personId } } : {}) };
   const graph = [
     ...(path === "/" ? [
@@ -56,7 +60,7 @@ export function metadata(path: string) {
     '<link rel="canonical" href="' + url + '">',
     ...(path === "/" ? ['<link rel="preload" as="image" href="/images/portraits/hero-800.webp" imagesrcset="/images/portraits/hero-480.webp 480w, /images/portraits/hero-800.webp 800w, /images/portraits/hero-1200.webp 1200w" imagesizes="(max-width: 740px) calc(100vw - 48px), (max-width: 1280px) 36vw, 460px" fetchpriority="high">'] : []),
     ...Object.entries({ description, "twitter:card": "summary_large_image", "twitter:title": title,
-      "twitter:description": description, "twitter:image": image, "og:type": isCase ? "article" : "website",
+      "twitter:description": description, "twitter:image": image, "og:type": isCase || isInsight ? "article" : "website",
       "og:site_name": "Hazeem", "og:locale": "en_GB", "og:title": title, "og:description": description,
       "og:image": image, "og:url": url }).map(([key, value]) =>
       '<meta ' + (key.startsWith("og:") ? "property" : "name") + '="' + key + '" content="' + escape(value) + '">'),
