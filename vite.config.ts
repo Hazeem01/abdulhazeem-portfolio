@@ -25,14 +25,28 @@ const publicAssets = [
 // Serve real HTML metadata on direct visits and to social crawlers. Route links use
 // document navigation, so there is a single source of head tags and GA page views.
 function pageHeads(): Plugin {
+  let ssrBuild = false;
   return {
     name: "consultancy-pages",
+    configResolved(config) { ssrBuild = Boolean(config.build.ssr); },
     transformIndexHtml(html, ctx) {
       if (!ctx.server) return html;
       const route = (ctx.originalUrl || "/").split("?")[0].replace(/\/$/, "") || "/";
       return html.replace("<!--page-head-->", metadata(route));
     },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== "GET" && req.method !== "HEAD") return next();
+        const pathname = decodeURIComponent(new URL(req.url || "/", "http://localhost").pathname).replace(/\/+$/, "") || "/";
+        if (Object.prototype.hasOwnProperty.call(pages, pathname) || path.extname(pathname)) return next();
+        const notFound = readFileSync(path.resolve("dist/404.html"));
+        res.statusCode = 404;
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.end(req.method === "HEAD" ? undefined : notFound);
+      });
+    },
     writeBundle(options) {
+      if (ssrBuild) return;
       const out = options.dir || "dist";
       for (const asset of publicAssets) {
         const file = path.join(out, asset);
@@ -41,6 +55,7 @@ function pageHeads(): Plugin {
       }
       const template = readFileSync(path.join(out, "index.html"), "utf8");
       if (!template.includes("<!--page-head-->")) throw new Error("Missing page metadata slot");
+      writeFileSync(path.join(out, ".prerender-template.html"), template);
       for (const route of [...Object.keys(pages), "/404"]) {
         const file = path.join(out, route === "/" ? "index.html" : route.slice(1) + ".html");
         mkdirSync(path.dirname(file), { recursive: true });

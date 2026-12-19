@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { ArrowRight } from "lucide-react";
 import { contact, services } from "@/data/home";
@@ -11,9 +11,13 @@ import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
 
 function EnquiryForm() {
-  const requested = new URLSearchParams(window.location.search).get("service");
-  const initialService = services.find(service => service.id === requested)?.title ?? "";
+  const [selectedService, setSelectedService] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("service");
+    setSelectedService(services.find(service => service.id === requested)?.title ?? "");
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,7 +53,7 @@ function EnquiryForm() {
         <div><Label htmlFor="email">Email address</Label><Input id="email" name="email" type="email" autoComplete="email" required /></div></div>
         <div><Label htmlFor="company">Company (optional)</Label><Input id="company" name="company" autoComplete="organization" /></div>
         <div><Label htmlFor="subject">Project type</Label>
-          <select required name="subject" id="subject" defaultValue={initialService}>
+          <select required name="subject" id="subject" value={selectedService} onChange={event => setSelectedService(event.target.value)}>
             <option disabled value="">Select your project type</option>
             {services.map(item => <option key={item.title}>{item.title}</option>)}
             <option>Other / still exploring</option>

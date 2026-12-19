@@ -19,21 +19,38 @@ export function metadata(path: string) {
   const valid = Object.prototype.hasOwnProperty.call(pages, path);
   const [title, description] = valid ? pages[path] : ["Page not found | Hazeem", "Return to Hazeem’s homepage."];
   if (!valid) return '<title>Page not found | Hazeem</title><meta name="robots" content="noindex">';
-  const url = origin + (path === "/" ? "" : path);
+  const url = origin + (path === "/" ? "/" : path);
   const isCase = path.startsWith("/work/");
   const image = origin + (path === "/work/parcsal" ? "/images/parcsal/for-senders.webp" : path === "/work/bunitas" ? "/images/bunitas/service-catalogue-1600.webp" : "/images/hazeem-social.jpg");
-  const person = { "@id": origin + "/#person" };
-  const graph = {
-    "@context": "https://schema.org",
-    "@graph": [
-      { ...person, "@type": "Person", name: "Abdulhazeem Adenekan", alternateName: "Hazeem",
-        jobTitle: "Software Engineer and AI Automation Consultant", url: origin,
-        image: origin + "/images/portraits/hero-1200.webp", address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" } },
-      { "@id": origin + "/#website", "@type": "WebSite", name: "Hazeem", url: origin, author: person },
-      { "@type": isCase ? "Article" : "WebPage", url, name: title, headline: title, description, image, author: person,
-        isPartOf: { "@id": origin + "/#website" } },
-    ],
+  const personId = origin + "/#person";
+  const websiteId = origin + "/#website";
+  const pageId = url + "#webpage";
+  const caseNames: Record<string, string> = {
+    "/work/parcsal": "Parcsal", "/work/pendpay": "PendPay",
+    "/work/bunitas": "Bunitas", "/work/workforcejourney": "WorkforceJourney",
   };
+  const work = path.startsWith("/work/");
+  const label = caseNames[path] || ({ "/services": "Services", "/ai-automation": "AI automation", "/work": "Work", "/about": "About", "/contact": "Contact" }[path] || title);
+  const breadcrumbs = path === "/" ? undefined : [
+    { "@type": "ListItem", position: 1, name: "Home", item: origin + "/" },
+    ...(work ? [{ "@type": "ListItem", position: 2, name: "Work", item: origin + "/work" }] : []),
+    { "@type": "ListItem", position: work ? 3 : 2, name: label, item: url },
+  ];
+  const page = work
+    ? { "@id": pageId, "@type": "Article", headline: title, description, image, author: { "@id": personId }, articleSection: "Case study", mainEntityOfPage: url, isPartOf: { "@id": websiteId } }
+    : { "@id": pageId, "@type": "WebPage", name: title, description, url, isPartOf: { "@id": websiteId }, ...(path === "/" ? { mainEntity: { "@id": personId } } : {}) };
+  const graph = [
+    ...(path === "/" ? [
+      { "@id": personId, "@type": "Person", name: "Abdulhazeem Adenekan", alternateName: "Hazeem",
+        jobTitle: "Software Engineer and AI Automation Consultant", url: origin,
+        image: origin + "/images/portraits/hero-1200.webp", sameAs: [
+          "https://github.com/Hazeem01", "https://linkedin.com/in/abdulhazeem-adenekan", "https://x.com/adenekanhazeem",
+        ], knowsAbout: ["Software engineering", "AI automation", "SaaS product development", "API integration"] },
+      { "@id": websiteId, "@type": "WebSite", name: "Hazeem", url: origin, publisher: { "@id": personId } },
+    ] : []),
+    page,
+    ...(breadcrumbs ? [{ "@id": pageId + "-breadcrumbs", "@type": "BreadcrumbList", itemListElement: breadcrumbs }] : []),
+  ];
   return [
     '<title>' + escape(title) + '</title>',
     '<link rel="canonical" href="' + url + '">',
@@ -43,6 +60,6 @@ export function metadata(path: string) {
       "og:site_name": "Hazeem", "og:locale": "en_GB", "og:title": title, "og:description": description,
       "og:image": image, "og:url": url }).map(([key, value]) =>
       '<meta ' + (key.startsWith("og:") ? "property" : "name") + '="' + key + '" content="' + escape(value) + '">'),
-    '<script type="application/ld+json">' + JSON.stringify(graph) + '</script>',
+    '<script type="application/ld+json">' + JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c") + '</script>',
   ].join("\n    ");
 }

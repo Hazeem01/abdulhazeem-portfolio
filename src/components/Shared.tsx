@@ -45,8 +45,9 @@ export function Consultation() {
 export function Portrait({ priority = false, photo = "hero" }: { priority?: boolean; photo?: "hero" | "about" }) {
   const isAbout = photo === "about";
   const base = isAbout ? "about" : "hero";
+  const priorityProps = priority ? { fetchpriority: "high" } : {};
   return <img className={`portrait portrait-${base}`} width="1365" height="2048"
-    loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : "auto"}
+    {...priorityProps} loading={priority ? "eager" : "lazy"} decoding="async"
     sizes={isAbout ? "(max-width: 740px) 72vw, 384px" : "(max-width: 740px) calc(100vw - 48px), (max-width: 1280px) 36vw, 460px"}
     src={`/images/portraits/${base}-800.webp`}
     srcSet={`/images/portraits/${base}-480.webp 480w, /images/portraits/${base}-800.webp 800w, /images/portraits/${base}-1200.webp 1200w`}

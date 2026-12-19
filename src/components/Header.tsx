@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { BookingLink, Brand } from "./Shared";
 import { navigation } from "@/data/home";
+import { useLocation } from "react-router-dom";
 
 export default function Header() {
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
 
@@ -42,7 +44,7 @@ export default function Header() {
           {open ? <X /> : <Menu />}
         </button>
         <nav id="navigation" aria-label="Main" data-open={open} onClick={() => setOpen(false)}>
-          {navigation.map(link => <a key={link.href} href={link.href} data-section={location.pathname.startsWith(link.href + "/") || (link.href === "/services" && location.pathname === "/ai-automation")} aria-current={location.pathname === link.href ? "page" : undefined}>{link.label}</a>)}
+          {navigation.map(link => <a key={link.href} href={link.href} data-section={pathname.startsWith(link.href + "/") || (link.href === "/services" && pathname === "/ai-automation")} aria-current={pathname === link.href ? "page" : undefined}>{link.label}</a>)}
           <BookingLink />
         </nav>
       </div>
