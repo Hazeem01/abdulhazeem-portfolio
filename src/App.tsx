@@ -20,6 +20,7 @@ import Index from "./pages/Index";
 const NotFound = lazy(() => import("./pages/NotFound"));
 const InsightsPage = lazy(() => import("./pages/Insights"));
 const InsightsIndexPage = lazy(() => import("./pages/Insights").then(module => ({ default: module.InsightsIndex })));
+const WorkflowAutomationArticle = lazy(() => import("./pages/WorkflowAutomationArticle"));
 
 const queryClient = new QueryClient();
 
@@ -41,6 +42,7 @@ function Site() {
           <Route path="/ai-automation" element={<AutomationPage />} />
           <Route path="/insights" element={<InsightsIndexPage />} />
           <Route path="/insights/ai-automation-for-businesses" element={<InsightsPage />} />
+          <Route path="/insights/ai-workflow-automation" element={<WorkflowAutomationArticle />} />
           <Route path="/work" element={<WorkPage />} />
           {studies.map(item => <Route key={item.id} path={"/work/" + item.id} element={<CaseStudy item={item} />} />)}
           <Route path="/about" element={<AboutPage />} />

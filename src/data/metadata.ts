@@ -6,6 +6,7 @@ export const pages: Record<string, [string, string]> = {
   "/ai-automation": ["AI Automation Consultant & Business Process Automation | Hazeem", "Connect your business systems and reduce repetitive work. Explore AI automation services for documents, customer support and operational workflows."],
   "/insights": ["Insights on Software Engineering & AI Automation | Hazeem", "Practical guides to business automation, software engineering and the decisions involved in building useful systems."],
   "/insights/ai-automation-for-businesses": ["AI Automation for Businesses: Practical Workflows, Costs and Implementation | Hazeem", "A practical guide to business AI automation: suitable workflows, system design, human review, implementation risks and the factors that shape cost."],
+  "/insights/ai-workflow-automation": ["AI Workflow Automation: 7 Business Processes You Can Automate Today | Hazeem", "Explore seven practical business workflows with triggers, integrations, human review, failure handling and guidance on when AI or deterministic automation fits."],
   "/work": ["Software Engineering Projects & Case Studies | Hazeem", "Explore four professional product case studies across payments, logistics, professional services and workforce programmes, with engineering decisions and pilot context."],
   "/work/pendpay": ["PendPay | Payment Infrastructure Case Study | Hazeem", "Explore my contribution to a fintech project covering milestone approvals, partial releases and the distinction between approval and bank confirmation."],
   "/work/bunitas": ["Bunitas | Marketplace Engineering Case Study | Hazeem", "How a professional-services marketplace links service variations, available appointment intervals, deposits and Stripe Connect payments."],
@@ -23,7 +24,12 @@ export function metadata(path: string) {
   if (!valid) return '<title>Page not found | Hazeem</title><meta name="robots" content="noindex">';
   const url = origin + (path === "/" ? "/" : path);
   const isCase = path.startsWith("/work/");
-  const isInsight = path === "/insights/ai-automation-for-businesses";
+  const isInsight = path.startsWith("/insights/");
+  const workflowInsight = path === "/insights/ai-workflow-automation";
+  const articleHeadlines: Record<string, string> = {
+    "/insights/ai-automation-for-businesses": "AI Automation for Businesses: Practical Workflows, Costs and Implementation",
+    "/insights/ai-workflow-automation": "AI Workflow Automation: 7 Business Processes You Can Automate Today",
+  };
   const image = origin + (path === "/work/parcsal" ? "/images/parcsal/for-senders.webp" : path === "/work/bunitas" ? "/images/bunitas/service-catalogue-1600.webp" : "/images/hazeem-social.jpg");
   const personId = origin + "/#person";
   const websiteId = origin + "/#website";
@@ -33,7 +39,7 @@ export function metadata(path: string) {
     "/work/bunitas": "Bunitas", "/work/workforcejourney": "WorkforceJourney",
   };
   const work = path.startsWith("/work/");
-  const label = caseNames[path] || ({ "/services": "Services", "/ai-automation": "AI automation", "/work": "Work", "/about": "About", "/contact": "Contact", "/insights/ai-automation-for-businesses": "AI automation for businesses" }[path] || title);
+  const label = caseNames[path] || ({ "/services": "Services", "/ai-automation": "AI automation", "/work": "Work", "/about": "About", "/contact": "Contact", "/insights/ai-automation-for-businesses": "AI automation for businesses", "/insights/ai-workflow-automation": "AI workflow automation" }[path] || title);
   const breadcrumbs = path === "/" ? undefined : [
     { "@type": "ListItem", position: 1, name: "Home", item: origin + "/" },
     ...(work ? [{ "@type": "ListItem", position: 2, name: "Work", item: origin + "/work" }] : []),
@@ -41,7 +47,7 @@ export function metadata(path: string) {
     { "@type": "ListItem", position: work || isInsight ? 3 : 2, name: label, item: url },
   ];
   const page = work || isInsight
-    ? { "@id": pageId, "@type": "Article", headline: isInsight ? "AI Automation for Businesses: Practical Workflows, Costs and Implementation" : title, description, image, author: isInsight ? { "@type": "Person", name: "Hazeem Adenekan", url: origin + "/about" } : { "@id": personId }, articleSection: isInsight ? "Business automation" : "Case study", mainEntityOfPage: url, isPartOf: { "@id": websiteId } }
+    ? { "@id": pageId, "@type": "Article", headline: articleHeadlines[path] || title, description, image, author: isInsight ? { "@type": "Person", name: "Hazeem Adenekan", url: origin + "/about" } : { "@id": personId }, articleSection: isInsight ? "Business automation" : "Case study", mainEntityOfPage: url, isPartOf: { "@id": websiteId } }
     : { "@id": pageId, "@type": "WebPage", name: title, description, url, isPartOf: { "@id": websiteId }, ...(path === "/" ? { mainEntity: { "@id": personId } } : {}) };
   const graph = [
     ...(path === "/" ? [
