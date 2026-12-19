@@ -36,7 +36,7 @@ export const trackTimeOnPage = (seconds: number) => {
 };
 
 export const trackFormSubmission = (formName: string) => {
-  trackEvent('form_submit', 'engagement', formName);
+  trackEvent('generate_lead', 'engagement', formName);
 };
 
 export const trackLinkClick = (linkText: string, linkUrl: string) => {

@@ -1,98 +1,42 @@
-import { useEffect, useRef } from 'react';
-import { 
-  trackPageView, 
-  trackEvent, 
-  trackScrollDepth, 
-  trackTimeOnPage,
-  trackProjectView,
-  trackResumeDownload,
-  trackSocialClick,
-  trackFormSubmission
-} from '@/config/analytics';
+import { useEffect } from "react";
+import { trackEvent, trackResumeDownload, trackScrollDepth, trackSocialClick, trackTimeOnPage } from "@/config/analytics";
+import { contact } from "@/data/home";
 
-export const useAnalytics = () => {
-  const startTime = useRef<number>(Date.now());
-  const maxScrollDepth = useRef<number>(0);
-
+export function useAnalytics() {
   useEffect(() => {
-    trackPageView(window.location.pathname);
-
-    const trackTime = () => {
-      const timeSpent = Math.round((Date.now() - startTime.current) / 1000);
-      trackTimeOnPage(timeSpent);
-    };
-
-    const trackScroll = () => {
-      const scrollTop = window.pageYOffset;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const scrollPercent = Math.round((scrollTop / docHeight) * 100);
-      
-      if (scrollPercent > maxScrollDepth.current) {
-        maxScrollDepth.current = scrollPercent;
-        
-        if (scrollPercent >= 25 && maxScrollDepth.current < 50) {
-          trackScrollDepth(25);
-        } else if (scrollPercent >= 50 && maxScrollDepth.current < 75) {
-          trackScrollDepth(50);
-        } else if (scrollPercent >= 75 && maxScrollDepth.current < 100) {
-          trackScrollDepth(75);
-        } else if (scrollPercent >= 100) {
-          trackScrollDepth(100);
-        }
+    // index.html owns initial GA configuration and the homepage page view.
+    const started = Date.now();
+    let next = 25;
+    function scroll() {
+      const height = document.documentElement.scrollHeight - window.innerHeight;
+      if (height <= 0) return;
+      const percent = Math.floor((window.scrollY + 1) * 100 / height);
+      while (next <= 100 && percent >= next) {
+        trackScrollDepth(next);
+        next += 25;
       }
-    };
-
-    window.addEventListener('scroll', trackScroll);
-    window.addEventListener('beforeunload', trackTime);
-
-    const handleFormSubmit = (e: Event) => {
-      const form = e.target as HTMLFormElement;
-      const formName = form.getAttribute('data-form-name') || 'contact_form';
-      trackFormSubmission(formName);
-    };
-
-    document.addEventListener('submit', handleFormSubmit);
-
-    const handleLinkClick = (e: Event) => {
-      const link = e.target as HTMLAnchorElement;
-      const linkText = link.textContent?.trim() || 'unknown';
-      const linkUrl = link.href;
-      
-      if (linkUrl.includes('resume') || linkUrl.includes('.pdf')) {
-        trackResumeDownload();
-      }
-      
-      if (linkUrl.includes('github.com')) {
-        trackSocialClick('github');
-      } else if (linkUrl.includes('linkedin.com')) {
-        trackSocialClick('linkedin');
-      } else if (linkUrl.includes('x.com') || linkUrl.includes('twitter.com')) {
-        trackSocialClick('twitter');
-      } else if (linkUrl.includes('instagram.com')) {
-        trackSocialClick('instagram');
-      }
-      
-      trackEvent('link_click', 'engagement', linkText);
-    };
-
-    document.addEventListener('click', handleLinkClick);
-
+    }
+    function pageHide() {
+      trackTimeOnPage(Math.round((Date.now() - started) / 1000));
+    }
+    function click(event: MouseEvent) {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link) return;
+      if (link.href === contact.booking) trackEvent("booking_click", "engagement");
+      else if (link.hasAttribute("download")) trackResumeDownload();
+      else if (link.hostname === "github.com") trackSocialClick("github");
+      else if (link.hostname === "www.linkedin.com") trackSocialClick("linkedin");
+      else if (link.protocol === "mailto:" || link.protocol === "tel:") trackEvent("contact_click", "engagement", link.protocol);
+      else trackEvent("link_click", "engagement", link.getAttribute("aria-label") || link.textContent?.trim());
+    }
+    window.addEventListener("scroll", scroll, { passive: true });
+    window.addEventListener("pagehide", pageHide);
+    document.addEventListener("click", click);
     return () => {
-      window.removeEventListener('scroll', trackScroll);
-      window.removeEventListener('beforeunload', trackTime);
-      document.removeEventListener('submit', handleFormSubmit);
-      document.removeEventListener('click', handleLinkClick);
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("pagehide", pageHide);
+      document.removeEventListener("click", click);
     };
   }, []);
-
-  const trackProject = (projectName: string) => {
-    trackProjectView(projectName);
-  };
-
-  return {
-    trackProject,
-    trackResumeDownload,
-    trackSocialClick,
-    trackFormSubmission
-  };
-};
+}

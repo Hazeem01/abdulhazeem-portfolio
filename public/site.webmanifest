@@ -1,18 +1,22 @@
 {
-  "name": "Abdulhazeem Adenekan - Full Stack Developer Portfolio",
-  "short_name": "Abdulhazeem Portfolio",
-  "description": "Portfolio website of Abdulhazeem Adenekan, a Full Stack Developer specializing in React, Node.js, and real-time applications",
+  "name": "Hazeem | Software Engineering & AI Automation",
+  "short_name": "Hazeem",
+  "description": "Hazeem helps businesses worldwide automate operations, build custom software and modernise existing systems. Based in London and working internationally.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#FAF9F6",
+  "theme_color": "#FAF9F6",
   "orientation": "portrait-primary",
   "scope": "/",
   "lang": "en",
-  "categories": ["business", "productivity", "utilities"],
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
-      "src": "/favicon.png",
+      "src": "/images/hazeem-icon.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
@@ -22,20 +26,6 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/screenshot-desktop.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide"
-    },
-    {
-      "src": "/screenshot-mobile.png",
-      "sizes": "390x844",
-      "type": "image/png",
-      "form_factor": "narrow"
     }
   ]
 }

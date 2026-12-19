@@ -1,29 +1,65 @@
+import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+const Contact = lazy(() => import("./components/Contact"));
+import { Consultation } from "./components/Shared";
+import { useAnalytics } from "./hooks/use-analytics";
+const ServicesPage = lazy(() => import("./pages/Offerings").then(module => ({ default: module.ServicesPage })));
+const WorkPage = lazy(() => import("./pages/Offerings").then(module => ({ default: module.WorkPage })));
+const AboutPage = lazy(() => import("./pages/Offerings").then(module => ({ default: module.AboutPage })));
+const AutomationPage = lazy(() => import("./pages/Offerings").then(module => ({ default: module.AutomationPage })));
+const CaseStudy = lazy(() => import("./pages/CaseStudy"));
+import { studies } from "./data/work";
 import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <HelmetProvider>
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
-    </QueryClientProvider>
-  </HelmetProvider>
-);
+function Site() {
+  useAnalytics();
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }, [hash]);
+  return (
+    <div id="home" tabIndex={-1}>
+      <a href="#main" className="skip">Skip to content</a>
+      <Header />
+      <main id="main" tabIndex={-1}>
+        <Suspense fallback={null}>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/ai-automation" element={<AutomationPage />} />
+          <Route path="/work" element={<WorkPage />} />
+          {studies.map(item => <Route key={item.id} path={"/work/" + item.id} element={<CaseStudy item={item} />} />)}
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+        </Suspense>
+        {!/^\/contact\/?$/.test(pathname) && <Consultation />}
+      </main>
+      <Footer />
+    </div>
+  );
+}
 
-export default App;
+export default function App() {
+  return (
+    <HelmetProvider>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster /><Sonner />
+          <BrowserRouter><Site /></BrowserRouter>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </HelmetProvider>
+  );
+}

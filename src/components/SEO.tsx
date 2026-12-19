@@ -27,7 +27,7 @@ const SEO = ({
       "jobTitle": "Full Stack Developer",
       "description": "Full Stack Developer with over 3 years of experience at Cosonas Ltd, specializing in React, Node.js, real-time applications, and modern web technologies",
       "url": "https://www.hazeem.dev",
-      "image": "https://www.hazeem.dev/abdulhazeem-profile.jpg",
+      "image": "https://www.hazeem.dev/images/portraits/hero-1200.webp",
       "email": "hazeem4877@gmail.com",
       "sameAs": [
         "https://github.com/Hazeem01",

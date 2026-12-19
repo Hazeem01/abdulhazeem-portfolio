@@ -1,80 +1,26 @@
-import { useEffect } from 'react';
-import SEO from '@/components/SEO';
-import { useAnalytics } from '@/hooks/use-analytics';
-import Header from '@/components/Header';
-import Hero from '@/components/Hero';
-import About from '@/components/About';
-import Projects from '@/components/Projects';
-import Contact from '@/components/Contact';
-import Footer from '@/components/Footer';
+import Hero from "@/components/Hero";
+import { Experience, Services, Process } from "@/components/Consultancy";
+import Projects from "@/components/Projects";
+import About from "@/components/About";
+import { Kicker, TextLink } from "@/components/Shared";
 
-const Index = () => {
-  useAnalytics();
-
-  useEffect(() => {
-    const handleSmoothScroll = (e: Event) => {
-      const target = e.target as HTMLAnchorElement;
-      if (target.hash) {
-        e.preventDefault();
-        const element = document.querySelector(target.hash);
-        if (element) {
-          element.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
-          });
-        }
-      }
-    };
-
-    const links = document.querySelectorAll('a[href^="#"]');
-    links.forEach(link => {
-      link.addEventListener('click', handleSmoothScroll);
-    });
-
-    const observerOptions = {
-      threshold: 0.1,
-      rootMargin: '0px 0px -50px 0px',
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('animate-fade-up');
-        }
-      });
-    }, observerOptions);
-
-    const sections = document.querySelectorAll('section');
-    sections.forEach(section => {
-      observer.observe(section);
-    });
-
-    return () => {
-      links.forEach(link => {
-        link.removeEventListener('click', handleSmoothScroll);
-      });
-      observer.disconnect();
-    };
-  }, []);
-
+export default function Index() {
   return (
     <>
-      <SEO />
-      
-      <div className="min-h-screen bg-background text-foreground">
-        <Header />
-        
-        <main>
-          <Hero />
-          <About />
-          <Projects />
-          <Contact />
-        </main>
-        
-        <Footer />
-      </div>
+      <Hero />
+      <Experience />
+      <section className="wrap section split introduction">
+        <Kicker>What I do</Kicker>
+        <div>
+          <h2>From a business problem to <em>working software.</em></h2>
+          <p className="intro">I start with the people doing the work. Where does an order stall? Why does someone enter the same details twice? Sometimes the answer is a connection between two tools. Sometimes it’s a new product. I help you decide, then design and build it.</p>
+          <TextLink href="/about">How I work</TextLink>
+        </div>
+      </section>
+      <Services />
+      <Projects />
+      <Process />
+      <About />
     </>
   );
-};
-
-export default Index;
+}
